@@ -1,5 +1,7 @@
 # ThinkAi4j
 
+> 📖 **官网文档**：[https://think.hongxinge.com/](https://think.hongxinge.com/)
+
 **简单、强大、开箱即用的 Spring Boot 3 AI 大模型开发框架**
 
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
