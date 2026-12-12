@@ -44,12 +44,23 @@ public class MetricsAiChatDecorator implements AiChat {
 
     @Override
     public String ask(String question) {
+        AiResponse response = askWithUsage(question);
+        return response != null ? response.getContent() : null;
+    }
+
+    /**
+     * 同步对话统一走此入口统计 Token。delegate 若未覆盖 askWithUsage，
+     * 接口 default 方法会退化为委托 ask，此时 Usage 为 null、行为与旧版一致。
+     */
+    @Override
+    public AiResponse askWithUsage(String question) {
         metrics.recordRequestStart();
         long start = System.nanoTime();
         try {
-            String answer = delegate.ask(question);
-            metrics.recordRequestSuccess(elapsed(start), null, providerName);
-            return answer;
+            AiResponse response = delegate.askWithUsage(question);
+            metrics.recordRequestSuccess(elapsed(start),
+                    response != null ? response.getUsage() : null, providerName);
+            return response;
         } catch (RuntimeException e) {
             metrics.recordRequestError(elapsed(start));
             throw e;

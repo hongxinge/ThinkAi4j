@@ -13,7 +13,7 @@
 
     <groupId>com.hongxinge</groupId>
     <artifactId>think-ai4j</artifactId>
-    <version>1.0.3</version>
+    <version>1.0.4</version>
     <packaging>pom</packaging>
 
     <name>ThinkAi4j</name>
@@ -207,6 +207,9 @@
                 <extensions>true</extensions>
                 <configuration>
                     <publishingServerId>central</publishingServerId>
+                    <!-- 用户已授权自动发布：deploy 成功后无需在 Portal 人工点击 Publish。
+                         该操作不可逆，发布前须确认版本号已递增。 -->
+                    <autoPublish>true</autoPublish>
                 </configuration>
             </plugin>
         </plugins>

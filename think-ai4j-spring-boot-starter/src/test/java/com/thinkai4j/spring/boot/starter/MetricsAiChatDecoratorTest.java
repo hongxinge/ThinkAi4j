@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 指标装饰器回归用例。
  *
- * <p>覆盖三类历史缺陷：失败请求不记录耗时、链式 provider 名称未随装饰器传递、
- * 流式订阅取消后活跃请求数不归零。</p>
+ * <p>覆盖历史缺陷：失败请求不记录耗时、链式 provider 名称未随装饰器传递、
+ * 流式订阅取消后活跃请求数不归零，以及 ask 入口拿不到 Usage 导致 Token 恒为 0。</p>
  */
 class MetricsAiChatDecoratorTest {
 
@@ -96,6 +96,24 @@ class MetricsAiChatDecoratorTest {
                 "原始装饰器不应被链式配置污染");
     }
 
+    @Test
+    void ask入口也能统计Token且返回文本不变() {
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        AiMetricsCollector metrics = new AiMetricsCollector(registry);
+        StubAiChat stub = new StubAiChat();
+        stub.askResponse = new AiResponse("ok");
+        stub.askResponse.setUsage(new Usage(7, 3, 10));
+        MetricsAiChatDecorator decorator = new MetricsAiChatDecorator(stub, metrics);
+
+        assertEquals("ok", decorator.ask("你好"));
+
+        Counter prompt = registry.find("think.ai.tokens.total")
+                .tag("type", "prompt").tag("provider", "unknown").counter();
+        assertNotNull(prompt, "ask 入口应通过 askWithUsage 统计 Token");
+        assertEquals(7.0, prompt.count(), 0.001);
+        assertEquals(0, metrics.getActiveRequests());
+    }
+
     private static Counter counter(SimpleMeterRegistry registry, String name) {
         Counter result = registry.find(name).counter();
         assertNotNull(result, name + " 未注册");
@@ -113,6 +131,7 @@ class MetricsAiChatDecoratorTest {
 
         private boolean failOnAsk;
         private AiResponse response = new AiResponse("ok");
+        private AiResponse askResponse;
         private Flux<String> stream = Flux.just("ok");
 
         @Override
@@ -121,6 +140,14 @@ class MetricsAiChatDecoratorTest {
                 throw new IllegalStateException("模拟上游失败");
             }
             return "ok";
+        }
+
+        @Override
+        public AiResponse askWithUsage(String question) {
+            if (askResponse != null) {
+                return askResponse;
+            }
+            return AiChat.super.askWithUsage(question);
         }
 
         @Override

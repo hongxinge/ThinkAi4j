@@ -11,6 +11,16 @@ public interface AiChat {
 
     String ask(String question);
 
+    /**
+     * 与 {@link #ask(String)} 等价，但返回携带 Usage 等元数据的完整响应。
+     *
+     * <p>默认实现委托 ask，Usage 为 null；具体实现类可覆盖以返回真实 Token 消耗。
+     * 使用 default 方法是为了让第三方 AiChat 实现无需改动即可兼容。</p>
+     */
+    default AiResponse askWithUsage(String question) {
+        return new AiResponse(ask(question));
+    }
+
     AiChat system(String content);
 
     AiChat provider(String providerName);

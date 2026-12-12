@@ -11,6 +11,7 @@ import com.thinkai4j.core.model.AiResponse;
 import com.thinkai4j.core.model.ChatRequest;
 import com.thinkai4j.core.model.ToolCall;
 import com.thinkai4j.core.model.ToolDefinition;
+import com.thinkai4j.core.model.Usage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Flux;
@@ -40,6 +41,45 @@ class DefaultAiChatTest {
         String result = chat.ask("你好");
         assertNotNull(result);
         assertTrue(result.contains("Mock response"));
+    }
+
+    /**
+     * 新增的 askWithUsage 返回完整响应（含 Usage），且 ask 必须复用同一实现，
+     * 不能重复写记忆、不能改变返回文本。
+     */
+    @Test
+    void testAskWithUsageReturnsFullResponseAndDoesNotDuplicateMemory() {
+        ChatProviderRegistry usageRegistry = new ChatProviderRegistry();
+        usageRegistry.registerProvider(new ChatProvider() {
+            @Override
+            public String getProviderName() {
+                return "usage-mock";
+            }
+
+            @Override
+            public AiResponse chat(ChatRequest request) {
+                AiResponse response = new AiResponse("Mock response");
+                response.setUsage(new Usage(5, 2, 7));
+                return response;
+            }
+
+            @Override
+            public Flux<String> stream(ChatRequest request) {
+                return Flux.just("mock");
+            }
+        });
+        usageRegistry.setDefaultProvider("usage-mock");
+
+        ChatMemory memory = new InMemoryChatMemory();
+        DefaultAiChat chatWithMemory = new DefaultAiChat(usageRegistry, memory);
+
+        AiResponse response = chatWithMemory.memory("conv-usage").askWithUsage("你好");
+        assertEquals("Mock response", response.getContent());
+        assertNotNull(response.getUsage(), "askWithUsage 应返回上游 Usage");
+        assertEquals(7, response.getUsage().getTotalTokens());
+        assertEquals(2, memory.getMessages("conv-usage").size(), "记忆只应写用户与助手各一条");
+
+        assertEquals("Mock response", chatWithMemory.ask("你好"), "ask 行为保持不变");
     }
 
     // AiChat 采用不可变链式上下文，fluent 方法返回新实例；

@@ -62,7 +62,7 @@ ThinkAi4j 采用**通用兼容 + 特殊适配**的设计：
 <dependency>
     <groupId>com.hongxinge</groupId>
     <artifactId>think-ai4j-spring-boot-starter</artifactId>
-    <version>1.0.3</version>
+    <version>1.0.4</version>
 </dependency>
 ```
 
@@ -87,11 +87,11 @@ mvn clean install -DskipTests
 <dependency>
     <groupId>com.hongxinge</groupId>
     <artifactId>think-ai4j-spring-boot-starter</artifactId>
-    <version>1.0.3</version>
+    <version>1.0.4</version>
 </dependency>
 ```
 
-> `mvn clean install` 会将 1.0.3 版本安装到你本地的 Maven 仓库，之后你的项目就可以正常引用了。
+> `mvn clean install` 会将 1.0.4 版本安装到你本地的 Maven 仓库，之后你的项目就可以正常引用了。
 
 ### 配置模型
 
@@ -315,7 +315,7 @@ Token 消耗等指标（`think.ai.requests.total` / `think.ai.errors.total` /
 
 > 注：`think-ai4j-example` 示例项目默认未引入 actuator，需要指标采集时请按上文自行添加该依赖。
 >
-> 指标口径：Token 消耗仅在 `chat(ChatRequest)` / `chatWithTools` 入口可用（这两个入口返回携带 `Usage` 的 `AiResponse`）；`ask` / `stream` 只返回文本，因此只统计请求数、错误数与耗时。失败请求同样记录耗时；客户端取消流式订阅只释放活跃请求计数，不计为错误。链式 `provider()` 指定的供应商名会作为 `think.ai.tokens.total` 的 `provider` 标签。
+> 指标口径：`ask`（经新增的 `askWithUsage`）、`chat(ChatRequest)`、`chatWithTools` 均统计 Token；`stream` 仍只返回文本流，仅统计请求数、错误数与耗时。失败请求同样记录耗时；客户端取消流式订阅只释放活跃请求计数，不计为错误。链式 `provider()` 指定的供应商名会作为 `think.ai.tokens.total` 的 `provider` 标签。
 
 #### PgVector 向量存储（生产级 RAG）
 
@@ -490,6 +490,20 @@ D:\maven\apache-maven-3.9.9\bin\mvn.cmd spring-boot:run
 - 流式输出：http://localhost:8080/api/chat/stream?q=你好
 
 ## 更新日志
+
+### 1.0.4（2026-12-12）
+
+**能力与质量**
+
+- 新增 `AiChat.askWithUsage(String)`：返回携带 `Usage` 的完整响应，`ask()` 复用同一实现，Token 指标在同步入口全量可用；`default` 方法保证第三方实现零改动兼容
+- 指标装饰器：失败请求记录耗时、链式 `provider()` 名称随装饰器传递、流式取消释放活跃请求计数
+- README 补充指标口径说明，修正本地安装版本声明
+
+**工程化与发布**
+
+- 发布插件升至 `0.12.0` 并开启 `autoPublish`，兼容 Central Portal 新增 `warnings` 字段，deploy 成功后自动发布
+- 新增 GitHub Actions 全离线 CI；补 `v1.0.3` 发布基线 tag
+- 全量测试 174 例，0 失败 0 错误
 
 ### 1.0.3（2026-11-10）
 

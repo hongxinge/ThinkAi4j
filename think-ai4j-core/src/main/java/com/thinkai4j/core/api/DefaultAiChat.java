@@ -59,10 +59,20 @@ public class DefaultAiChat implements AiChat {
 
     @Override
     public String ask(String question) {
+        AiResponse response = askWithUsage(question);
+        return response != null ? response.getContent() : null;
+    }
+
+    /**
+     * 与 ask 等价，但返回携带 Usage 的完整响应，供指标装饰器统计 Token。
+     * ask 直接委托本方法，保证两条入口的请求构造与记忆写入逻辑完全一致。
+     */
+    @Override
+    public AiResponse askWithUsage(String question) {
         if (question == null || question.isBlank()) {
             throw new AiException("question cannot be null or blank");
         }
-        return askInternal(buildRequestContext(question));
+        return askResponseInternal(buildRequestContext(question));
     }
 
     @Override
@@ -139,7 +149,8 @@ public class DefaultAiChat implements AiChat {
         return getProvider(request.getProvider()).chat(request);
     }
 
-    private String askInternal(RequestContext ctx) {
+    /** 返回完整响应而非纯文本，供 ask / askWithUsage 共用，避免重复写记忆。 */
+    private AiResponse askResponseInternal(RequestContext ctx) {
         List<AiMessage> history = new ArrayList<>(ctx.history);
         for (int i = 0; i < MAX_TOOL_ITERATIONS; i++) {
             AiResponse response = getProvider(ctx.providerName).chat(buildRequest(history, false));
@@ -151,7 +162,7 @@ public class DefaultAiChat implements AiChat {
             if (response.getContent() != null && !response.getContent().isEmpty()) {
                 saveToMemory(ctx.conversationId, AiMessage.user(ctx.question));
                 saveToMemory(ctx.conversationId, AiMessage.assistant(response.getContent()));
-                return response.getContent();
+                return response;
             }
         }
         throw new AiException("Max tool iterations reached without final answer");
