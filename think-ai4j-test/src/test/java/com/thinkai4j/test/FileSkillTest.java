@@ -106,7 +106,15 @@ class FileSkillTest {
 
     @Test
     void testAbsolutePathBlocked() {
-        String result = fileSkill.readFile("C:\\Windows\\System32\\config\\SAM");
+        // 按当前平台的文件系统根生成沙箱外绝对路径：
+        // Windows 为 C:\...，Linux 为 /...，避免用例只能在 Windows 通过。
+        Path outside = tempDir.toAbsolutePath().getRoot()
+                .resolve("thinkai4j-outside-sandbox")
+                .resolve("secret.txt");
+        assertTrue(outside.isAbsolute(), "测试用例必须构造绝对路径");
+        assertFalse(outside.startsWith(tempDir), "构造的路径必须位于沙箱之外");
+
+        String result = fileSkill.readFile(outside.toString());
         assertTrue(result.contains("安全限制"), "Should block absolute path outside sandbox, got: " + result);
     }
 
