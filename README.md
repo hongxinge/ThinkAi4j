@@ -538,3 +538,7 @@ D:\maven\apache-maven-3.9.9\bin\mvn.cmd spring-boot:run
 ## 许可证
 
 [MIT License](LICENSE)
+
+---
+
+> 本框架由虹芯格团队维护。团队产品：[虹芯格便民平台](https://www.hongxinge.com)（本地生活信息免费发布）。
