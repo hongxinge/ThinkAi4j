@@ -91,7 +91,7 @@ mvn clean install -DskipTests
 </dependency>
 ```
 
-> `mvn clean install` 会将 1.0.2 版本安装到你本地的 Maven 仓库，之后你的项目就可以正常引用了。
+> `mvn clean install` 会将 1.0.3 版本安装到你本地的 Maven 仓库，之后你的项目就可以正常引用了。
 
 ### 配置模型
 
@@ -314,6 +314,8 @@ Token 消耗等指标（`think.ai.requests.total` / `think.ai.errors.total` /
 配合 Prometheus / Grafana 即可监控所有 AI 调用。
 
 > 注：`think-ai4j-example` 示例项目默认未引入 actuator，需要指标采集时请按上文自行添加该依赖。
+>
+> 指标口径：Token 消耗仅在 `chat(ChatRequest)` / `chatWithTools` 入口可用（这两个入口返回携带 `Usage` 的 `AiResponse`）；`ask` / `stream` 只返回文本，因此只统计请求数、错误数与耗时。失败请求同样记录耗时；客户端取消流式订阅只释放活跃请求计数，不计为错误。链式 `provider()` 指定的供应商名会作为 `think.ai.tokens.total` 的 `provider` 标签。
 
 #### PgVector 向量存储（生产级 RAG）
 

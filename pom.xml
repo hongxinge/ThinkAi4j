@@ -200,7 +200,10 @@
             <plugin>
                 <groupId>org.sonatype.central</groupId>
                 <artifactId>central-publishing-maven-plugin</artifactId>
-                <version>0.7.0</version>
+                <!-- 0.7.0 无法解析 Central Portal 新增的 warnings 字段，
+                     会在上传成功后抛 UnrecognizedPropertyException 导致 BUILD FAILURE；
+                     0.12.0 起兼容，仍保留人工 Publish，未开启 autoPublish。 -->
+                <version>0.12.0</version>
                 <extensions>true</extensions>
                 <configuration>
                     <publishingServerId>central</publishingServerId>

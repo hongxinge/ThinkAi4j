@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # 根 pom 的 GPG 插件无条件挂在 verify 阶段，CI 只需编译与测试，跳过签名。
+      # 全量用例已本地 HttpServer 化，无需任何外部模型服务或密钥。
+      - name: 编译与全量测试
+        run: mvn -B -Dgpg.skip=true test

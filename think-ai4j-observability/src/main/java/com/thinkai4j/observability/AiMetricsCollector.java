@@ -90,6 +90,14 @@ public class AiMetricsCollector {
         }
     }
 
+    /**
+     * 记录客户端主动取消：仅释放活跃请求计数，不计错误、不记耗时。
+     * 用于流式订阅被 dispose 的场景，避免 think.ai.requests.active 只增不减。
+     */
+    public void recordRequestCancel() {
+        activeRequests.decrementAndGet();
+    }
+
     public long getActiveRequests() {
         return activeRequests.get();
     }
